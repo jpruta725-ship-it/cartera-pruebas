@@ -4,7 +4,7 @@
  * Renovar liquida el saldo anterior con un abono y crea un préstamo nuevo.
  */
 (function(){
-  const RELEASE = '3.5.2';
+  const RELEASE = '3.5.3';
   let paymentView = 'pending';
   let frequencyView = 'all';
   const freqLabels = {all:'Todas',daily:'Diarios',weekly:'Semanales',fortnightly:'Quincenales',monthly:'Mensuales'};
@@ -63,7 +63,7 @@
       segmented('collection',collectionPortfolio)+segment+frequencyMarkup()+
       `<div class="compact-summary"><span>${paymentView==='today'?'Total registrado hoy':'Total pendiente'}</span><strong>${money(subtotal)}</strong></div>
        <input id="collectionSearch" type="search" class="search" autocomplete="off" value="${esc(collectionQuery)}" placeholder="Buscar cliente, teléfono o crédito">
-       ${paymentView==='pending'?'':`<div class="workflow-explainer">Los créditos con al menos un abono <b>registrado hoy</b> aparecen aquí aunque tengan cuotas atrasadas. Puedes corregir un pago equivocado sin borrar el crédito.</div>`}`+
+       `+
       (selected.length ? (paymentView==='pending'?rows.map(({l,schedule,amount})=>{
         const c=client(l.clientId),first=schedule[0],counts=quotaCounts(l),state=pillStatus(l);
         return `<article class="card loan-card workflow-loan"><div class="rowtop"><div><div class="cardtitle">${esc(c?.name||'Cliente')} · ${esc(l.title||'Crédito')}</div>

@@ -1,5 +1,5 @@
 'use strict';
-/* 3.5.2 — Presentation only. Existing balances, payments and storage keys are retained. */
+/* 3.5.3 — Presentation only. Existing balances, payments and storage keys are retained. */
 (function(){
   const cents=n=>Math.round((Number(n)||0)*100),units=n=>n/100;
   const totalCents=(list,get)=>list.reduce((sum,x)=>sum+cents(get(x)),0);

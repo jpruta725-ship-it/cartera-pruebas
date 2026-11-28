@@ -1,5 +1,9 @@
-# Mi Cartera iPhone 3.5.2 — Caja clara y Cobros compactos
+# Mi Cartera iPhone 4.2.3
 
-Abre REVISION-3.5.2.md para ver los cambios y los pasos de actualización.
+Aplicación web/PWA local para Safari en iPhone orientada a la gestión de clientes, créditos, cobros diarios, rutas independientes y Caja.
 
-La aplicación se publica como web/PWA y se abre en Safari. Este ZIP contiene los archivos completos; los datos de clientes y préstamos permanecen en el navegador de cada dispositivo. Conserva la misma dirección al actualizar.
+- Consulta **REVISION-4.2.3.md** para ver las novedades de esta versión y cómo actualizar sin perder tus datos.
+- Consulta **ARQUITECTURA.md** para entender el mapa de archivos, el orden de carga de scripts y las claves de almacenamiento.
+- Consulta **GUIA-DRIVE.md** para configurar las copias de seguridad en Google Drive.
+
+Todos los datos financieros permanecen en el navegador del dispositivo. Al actualizar, conserva siempre la misma URL/dominio para mantener tus datos intactos.
