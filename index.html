@@ -1,135 +1,1050 @@
-<!doctype html>
-<html lang="es">
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Mi Cartera">
-  <meta name="description" content="Gestión local de clientes, créditos, cobros y caja.">
-  <script>
-    // Ocultar pantalla si existe PIN y aplicar tema + modo privacidad antes del primer pintado.
-    try {
-      if (localStorage.getItem('micartera.security.pin.v1')) {
-        document.documentElement.classList.add('mc-prelocked');
-      }
-      var pref = localStorage.getItem('micartera.ui.theme.v1') || 'dark';
-      var resolved = pref === 'auto'
-        ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
-        : (pref === 'light' ? 'light' : 'dark');
-      document.documentElement.dataset.theme = resolved;
-      if (localStorage.getItem('micartera.ui.privacy.v1') === '1') {
-        document.documentElement.dataset.privacy = '1';
-      }
-    } catch (_) {}
-  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Cartera PRO · Prototipo Aura × Liquida PRO</title>
   <style>
-    .mc-prelocked body > :not(#securityGate){visibility:hidden!important}
-    .mc-prelocked #securityGate{display:block!important}
+    :root {
+      color-scheme: dark;
+      --bg-outer: #040706;
+      --bg: #070c0a;
+      --surface: #0d1613;
+      --surface-2: #121f1a;
+      --surface-3: #172721;
+      --border: rgba(255, 255, 255, 0.085);
+      --border-em: rgba(16, 185, 129, 0.36);
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --em: #10b981;
+      --em-bright: #34d399;
+      --gold: #eab308;
+      --gold-grad: linear-gradient(135deg, #facc15 0%, #eab308 55%, #ca8a04 100%);
+      --red: #fb7185;
+      --blue: #38bdf8;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
+    }
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg-outer: #e7e5de;
+      --bg: #f6f5f0;
+      --surface: #ffffff;
+      --surface-2: #f1f5f2;
+      --surface-3: #e7efe9;
+      --border: rgba(15, 23, 42, 0.09);
+      --border-em: rgba(5, 150, 105, 0.32);
+      --ink: #0f172a;
+      --muted: #475569;
+      --em: #059669;
+      --em-bright: #047857;
+      --gold: #d97706;
+      --gold-grad: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      --red: #e11d48;
+      --blue: #0284c7;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-outer);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+    }
+    .phone-frame {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      background:
+        radial-gradient(110% 42% at 50% 0%, rgba(16, 185, 129, 0.14), transparent 62%),
+        var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    }
+    html[data-theme="light"] .phone-frame {
+      background:
+        radial-gradient(110% 35% at 50% 0%, rgba(16, 185, 129, 0.10), transparent 60%),
+        var(--bg);
+    }
+
+    /* Demo Role + Theme Strip */
+    .proto-strip {
+      background: rgba(2, 6, 4, 0.92);
+      color: #cbd5e1;
+      padding: 6px 12px;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    html[data-theme="light"] .proto-strip { background: #0f172a; }
+    .proto-strip .role-pills { display: inline-flex; gap: 4px; align-items: center; }
+    .proto-strip button {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: transparent;
+      color: #cbd5e1;
+      border-radius: 7px;
+      padding: 3px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .proto-strip button.active {
+      background: #10b981;
+      color: #042f2e;
+      border-color: #10b981;
+    }
+
+    /* Elevated Liquida-Inspired Topbar */
+    .lp-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(7, 12, 10, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    html[data-theme="light"] .lp-topbar { background: rgba(246, 245, 240, 0.88); }
+
+    .lp-btn-opt {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .lp-btn-opt:hover { border-color: var(--border-em); }
+    .lp-btn-opt .ico-bars {
+      width: 20px; height: 20px; border-radius: 7px;
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--em-bright);
+      display: grid; place-items: center; font-size: 12px;
+    }
+
+    .lp-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: var(--em-bright);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid var(--border-em);
+      border-radius: 999px;
+      cursor: pointer;
+      padding: 5px 11px;
+    }
+    .lp-status::before {
+      content: '';
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--em-bright);
+      box-shadow: 0 0 8px var(--em);
+    }
+    .lp-status.offline {
+      color: var(--red);
+      background: rgba(244, 63, 94, 0.12);
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+    .lp-status.offline::before { background: var(--red); box-shadow: none; }
+
+    .lp-top-right { display: inline-flex; align-items: center; gap: 7px; }
+    .lp-bell {
+      position: relative;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      border-radius: 12px;
+      width: 36px; height: 36px;
+      display: grid; place-items: center;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .lp-bell-dot {
+      position: absolute; top: -4px; right: -4px;
+      background: #f43f5e; color: #fff;
+      font-size: 9.5px; font-weight: 800;
+      min-width: 17px; height: 17px; border-radius: 999px;
+      display: grid; place-items: center; padding: 0 4px;
+      border: 2px solid var(--bg);
+    }
+    .lp-btn-new {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--gold-grad);
+      border: 0;
+      color: #1c1404;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 8px 13px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(234, 179, 8, 0.32);
+    }
+    html[data-theme="light"] .lp-btn-new { color: #ffffff; }
+    .lp-btn-new .plus { font-size: 15px; line-height: 1; font-weight: 900; }
+
+    /* Main Content */
+    .lp-main {
+      flex: 1;
+      padding: 14px 14px 24px;
+      overflow-y: auto;
+    }
+
+    /* Executive Global / PRO Banner (Aura evolution of Liquida sky-blue banner) */
+    .lp-banner {
+      background: radial-gradient(120% 160% at 0% 0%, rgba(16, 185, 129, 0.22), var(--surface) 72%);
+      border: 1px solid var(--border-em);
+      border-radius: 16px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+    .lp-banner span {
+      color: var(--em-bright);
+      font-weight: 800;
+      font-size: 13px;
+      line-height: 1.3;
+      display: block;
+    }
+    .lp-banner small {
+      display: block; color: var(--muted); font-size: 11px; font-weight: 600; margin-top: 2px;
+    }
+    .lp-banner-go {
+      font-size: 12px; font-weight: 800; color: var(--em-bright); white-space: nowrap;
+    }
+
+    /* Date + Recaudado hoy / Créditos hoy Card */
+    .lp-box {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 14px;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .lp-date-head {
+      text-align: center;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: var(--ink);
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.12), rgba(234, 179, 8, 0.08));
+      border-bottom: 1px solid var(--border);
+    }
+    .lp-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .lp-col + .lp-col { border-left: 1px solid var(--border); }
+    .lp-th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 7px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .lp-td {
+      padding: 10px 12px;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .lp-td.em { color: var(--em-bright); }
+    .lp-td small {
+      display: block; font-size: 10.5px; font-weight: 600; color: var(--muted); margin-top: 3px; letter-spacing: 0;
+    }
+
+    /* Progress Section */
+    .lp-prog-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 13px;
+      margin-bottom: 14px;
+    }
+    .lp-prog-head {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px;
+    }
+    .lp-prog-label { font-size: 13px; font-weight: 800; color: var(--ink); margin: 0; }
+    .lp-prog-pct { font-size: 12px; font-weight: 800; color: var(--em-bright); font-variant-numeric: tabular-nums; }
+    .lp-prog-track {
+      height: 11px;
+      background: var(--surface-3);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .lp-prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #34d399);
+      border-radius: 999px;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
+      transition: width 0.28s ease;
+    }
+
+    /* Section Title */
+    .lp-sec-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 7px 2px;
+    }
+
+    /* Route Header + Pagos Flag */
+    .lp-route-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 14px 0 10px;
+    }
+    .lp-route-btn {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-align: left;
+    }
+    .lp-route-btn span.chev {
+      font-size: 12px; color: var(--em-bright);
+      background: rgba(16, 185, 129, 0.14);
+      padding: 2px 6px; border-radius: 999px;
+    }
+    .lp-pagos-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--blue);
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    /* Search Input */
+    .lp-search-wrap { position: relative; margin-bottom: 10px; }
+    .lp-search {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 11px 12px 11px 36px;
+      font-size: 13.5px;
+      color: var(--ink);
+      outline: none;
+    }
+    .lp-search:focus { border-color: var(--em); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14); }
+    .lp-search-ico {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      color: var(--muted); font-size: 14px; pointer-events: none;
+    }
+
+    /* Client Collection Rows (Liquida Speed × Aura Craft) */
+    .lp-client-list { display: flex; flex-direction: column; gap: 8px; }
+    .lp-client-card {
+      display: flex;
+      align-items: stretch;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+    .lp-client-card:hover { border-color: var(--border-em); }
+    .lp-client-card.paid-today {
+      background: radial-gradient(120% 150% at 0% 0%, rgba(16, 185, 129, 0.14), var(--surface) 75%);
+      border-color: var(--border-em);
+    }
+    .lp-client-main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 13px;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .lp-c-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .lp-av {
+      width: 36px; height: 36px; border-radius: 11px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid var(--border-em);
+      color: var(--em-bright);
+      font-size: 12px; font-weight: 800;
+      display: grid; place-items: center; flex: 0 0 auto;
+    }
+    .lp-av.risk {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.4);
+      color: var(--red);
+    }
+    .lp-c-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lp-c-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .lp-amt-btn {
+      border: 1px solid var(--border-em);
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--em-bright);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 7px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .lp-amt-btn:hover { background: var(--em); color: #042f2e; }
+    .lp-amt-btn.done { background: var(--em); color: #042f2e; border-color: transparent; }
+    html[data-theme="light"] .lp-amt-btn.done { color: #ffffff; }
+    .lp-cal-btn {
+      width: 46px;
+      border: 0;
+      border-left: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .lp-cal-btn:hover { color: var(--em-bright); background: var(--surface-3); }
+
+    /* Bottom Floating Dock (Aura Sovereign refinement of Liquida footer) */
+    .lp-footer {
+      position: sticky;
+      bottom: 0;
+      z-index: 20;
+      background: rgba(7, 12, 10, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    html[data-theme="light"] .lp-footer { background: rgba(246, 245, 240, 0.92); }
+    .lp-foot-brand {
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 13.5px;
+      letter-spacing: -0.01em;
+    }
+    .lp-foot-brand span { color: var(--em-bright); }
+    .lp-foot-acts { display: flex; gap: 6px; }
+    .lp-foot-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lp-foot-pill:hover { border-color: var(--border-em); color: var(--em-bright); }
+    .lp-foot-pill.em { background: rgba(16, 185, 129, 0.16); border-color: var(--border-em); color: var(--em-bright); }
+
+    /* Drawer / Modal */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 4, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 40;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .overlay.open { display: flex; }
+    .drawer {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.45);
+    }
+    .drawer-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .drawer-head h2 { margin: 0; font-size: 16px; font-weight: 800; color: var(--ink); }
+    .x-btn {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--ink);
+      width: 32px; height: 32px; border-radius: 10px; font-size: 15px; font-weight: 800; cursor: pointer;
+    }
+    .drawer-body {
+      padding: 14px 16px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .menu-cat {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--em-bright);
+      margin: 6px 0 2px;
+    }
+    .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .menu-item {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 11px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      color: var(--ink);
+    }
+    .menu-item:hover { border-color: var(--border-em); }
+    .menu-item b { font-size: 12.5px; color: var(--ink); }
+    .menu-item small { font-size: 10.5px; color: var(--muted); line-height: 1.25; }
+    .menu-item.admin-only { border-left: 3px solid var(--em); }
+
+    .btn-primary {
+      background: var(--em); color: #042f2e; border: 0; border-radius: 12px;
+      padding: 11px 14px; font-weight: 800; font-size: 13.5px; cursor: pointer; width: 100%;
+    }
+    html[data-theme="light"] .btn-primary { color: #ffffff; }
+    .btn-green {
+      background: var(--em); color: #042f2e; border: 0; border-radius: 12px;
+      padding: 11px 14px; font-weight: 800; font-size: 13px; cursor: pointer; flex: 1;
+    }
+    html[data-theme="light"] .btn-green { color: #ffffff; }
+    .btn-sec {
+      background: var(--surface-2); color: var(--ink); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; font-weight: 700; font-size: 12.5px; cursor: pointer; flex: 1;
+    }
+    .btn-row { display: flex; gap: 8px; }
+    .mini-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px;
+      padding: 11px 13px; font-size: 12.5px; line-height: 1.45;
+    }
+    .tag {
+      display: inline-block; padding: 2px 7px; border-radius: 999px;
+      font-size: 10px; font-weight: 800; background: rgba(56, 189, 248, 0.16); color: var(--blue);
+    }
+    .tag.red { background: rgba(244, 63, 94, 0.16); color: var(--red); }
+    .tag.green { background: rgba(16, 185, 129, 0.16); color: var(--em-bright); }
+
+    .toast {
+      position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%) translateY(14px);
+      background: #064e3b; color: #ecfdf5; border: 1px solid rgba(52, 211, 153, 0.45);
+      padding: 9px 15px; border-radius: 12px; font-size: 12.5px; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: all 0.2s; z-index: 60; max-width: 90%; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
-  <link rel="manifest" href="./manifest.json">
-  <link rel="apple-touch-icon" href="./icon-192.png">
-  <title>Mi Cartera · iPhone 4.5.0</title>
-  <link rel="stylesheet" href="./styles.css?v=450">
-  <link rel="stylesheet" href="./experience.css?v=450">
-  <link rel="stylesheet" href="./dark.css?v=450">
-  <link rel="stylesheet" href="./polish.css?v=450">
-  <link rel="stylesheet" href="./redesign.css?v=450">
 </head>
 <body>
-  <div id="securityGate" class="security-gate" hidden></div>
-
-  <header class="topbar">
-    <div class="brand">
-      <div class="brandicon">$</div>
-      <div>
-        <b>Mi Cartera</b>
-        <small>Tus datos en este iPhone</small>
+  <div class="phone-frame">
+    <!-- Preview role & theme switcher -->
+    <div class="proto-strip">
+      <span>✨ Aura × Liquida PRO</span>
+      <div class="role-pills">
+        <button type="button" id="roleAdminBtn" class="active">👑 Admin</button>
+        <button type="button" id="roleWorkerBtn">👤 Cobrador</button>
+        <button type="button" id="themeBtn" title="Cambiar tema">☀️</button>
       </div>
     </div>
-    <button type="button" id="routeSwitch" class="route-switch" data-action="open-routes" aria-label="Cambiar ruta">⌖ Ruta principal</button>
-    <div class="topactions">
-      <button class="iconbtn" id="contextBack" data-action="go-dashboard" hidden aria-label="Volver a Inicio">‹</button>
-      <span id="currentContext" class="context-name"></span>
-      <button type="button" class="iconbtn" id="mcSearchBtn" data-action="mc-global-search" aria-label="Buscar en tu cartera" title="Buscar">🔍</button>
-      <button type="button" class="iconbtn" id="mcPrivacyBtn" data-action="mc-toggle-privacy" aria-label="Ocultar o mostrar montos" title="Ocultar montos">👁</button>
-      <button class="iconbtn" id="appMenu" data-action="app-menu" aria-label="Menú de Mi Cartera" hidden>⋮</button>
-      <button class="iconbtn" id="backupQuick" aria-label="Guardar copia de seguridad" title="Guardar respaldo">↥</button>
-    </div>
-  </header>
 
-  <main id="app" class="main">
-    <section class="welcome">
-      <div>
-        <span class="eyebrow">RESUMEN GENERAL</span>
-        <h1>Tu cartera, siempre bajo control.</h1>
-        <p id="todayLabel"></p>
+    <!-- Liquida-Inspired Aura Topbar -->
+    <header class="lp-topbar">
+      <button type="button" class="lp-btn-opt" id="btnOpciones">
+        <span class="ico-bars">☰</span> Opciones
+      </button>
+      <button type="button" class="lp-status" id="btnOnlineStatus" title="Toca para sincronizar">ONLINE</button>
+      <div class="lp-top-right">
+        <button type="button" class="lp-bell" id="btnNotifs" title="Notificaciones por ruta">🔔<span class="lp-bell-dot" id="notifDot">2</span></button>
+        <button type="button" class="lp-btn-new" id="btnNuevo"><span class="plus">＋</span> Nuevo</button>
       </div>
-      <div class="heroMark">MC</div>
-    </section>
-    <section id="dashboard" class="view active"></section>
-    <section id="clients" class="view"></section>
-    <section id="loans" class="view"></section>
-    <section id="collections" class="view"></section>
-    <section id="cash" class="view"></section>
-    <section id="charts" class="view"></section>
-    <section id="settings" class="view"></section>
-  </main>
+    </header>
 
-  <button id="quickFab" class="fab" data-action="quick-menu" aria-label="Acciones rápidas" hidden>＋</button>
+    <!-- Main Screen (Liquida PRO Speed + Aura Sovereign Visual Craft) -->
+    <main class="lp-main">
+      <!-- Executive Global / PRO Banner -->
+      <div class="lp-banner" id="topBanner">
+        <div>
+          <span id="bannerLink">Resumen Global · 2 rutas activas</span>
+          <small id="bannerSub">Caja consolidada R$ 11.210 · Plan PRO activo</small>
+        </div>
+        <span class="lp-banner-go">Ver ›</span>
+      </div>
 
-  <nav class="tabbar" aria-label="Navegación">
-    <button class="tab active" data-tab="dashboard">
-      <span><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg></span>
-      <small>Inicio</small>
-    </button>
-    <button class="tab" data-tab="clients">
-      <span><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
-      <small>Clientes</small>
-    </button>
-    <button class="tab" data-tab="loans">
-      <span><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/><path d="M6 15h4"/></svg></span>
-      <small>Créditos</small>
-    </button>
-    <button class="tab" data-tab="collections">
-      <span><svg viewBox="0 0 24 24"><path d="M7 10h14l-4-4"/><path d="M17 14H3l4 4"/></svg></span>
-      <small>Cobros</small>
-    </button>
-    <button class="tab" data-tab="cash">
-      <span><svg viewBox="0 0 24 24"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2"/><path d="M21 12h-5a2 2 0 0 0 0 4h5v-4Z"/></svg></span>
-      <small>Caja</small>
-    </button>
-    <button class="tab" data-tab="charts">
-      <span><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-8"/></svg></span>
-      <small>Gráficos</small>
-    </button>
-    <button class="tab" data-tab="settings">
-      <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></span>
-      <small>Ajustes</small>
-    </button>
-  </nav>
+      <!-- Date + Recaudado hoy / Créditos hoy -->
+      <section class="lp-box">
+        <div class="lp-date-head">02 de Diciembre de 2026</div>
+        <div class="lp-grid-2">
+          <div class="lp-col">
+            <div class="lp-th">Recaudado hoy</div>
+            <div class="lp-td em" id="valCollected">R$ 0<small id="valColBreak">💵 R$ 0 · ❖ Pix R$ 0</small></div>
+          </div>
+          <div class="lp-col">
+            <div class="lp-th">Créditos hoy</div>
+            <div class="lp-td" id="valLentToday">R$ 500<small id="valLentCount">1 crédito nuevo</small></div>
+          </div>
+        </div>
+      </section>
 
-  <div id="modalRoot"></div>
-  <div id="toast" class="toast" role="status"></div>
+      <!-- Progress Card -->
+      <section class="lp-prog-card">
+        <div class="lp-prog-head">
+          <div class="lp-prog-label" id="progLabel">Cobros de hoy: 0 / 3</div>
+          <span class="lp-prog-pct" id="progPct">0%</span>
+        </div>
+        <div class="lp-prog-track">
+          <div class="lp-prog-fill" id="progFill" style="width: 4%"></div>
+        </div>
+      </section>
 
-  <!-- Orden estricto de carga (ver ARQUITECTURA.md) -->
-  <script defer src="./app.js?v=450"></script>
-  <script defer src="./parity.js?v=450"></script>
-  <script defer src="./documents.js?v=450"></script>
-  <script defer src="./improvements.js?v=450"></script>
-  <script defer src="./integrity.js?v=450"></script>
-  <script defer src="./quality.js?v=450"></script>
-  <script defer src="./maps.js?v=450"></script>
-  <script defer src="./routes.js?v=450"></script>
-  <script defer src="./google-client.js?v=450"></script>
-  <script defer src="./drive.js?v=450"></script>
-  <script defer src="./security.js?v=450"></script>
-  <script defer src="./workflow.js?v=450"></script>
-  <script defer src="./experience.js?v=450"></script>
-  <script defer src="./clarity.js?v=450"></script>
-  <script defer src="./enhancements.js?v=450"></script>
-  <script defer src="./pro-tools.js?v=450"></script>
-  <script defer src="./i18n.js?v=450"></script>
+      <!-- Recaudo esperado del día -->
+      <div class="lp-sec-title">Recaudo esperado del día</div>
+      <section class="lp-box">
+        <div class="lp-grid-2">
+          <div class="lp-col">
+            <div class="lp-th">Debido mínimo</div>
+            <div class="lp-td" id="valDueMin">R$ 210</div>
+          </div>
+          <div class="lp-col">
+            <div class="lp-th">Debido total</div>
+            <div class="lp-td" id="valDueTotal">R$ 510</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Route Title + Pagos Flag -->
+      <div class="lp-route-bar">
+        <button type="button" class="lp-route-btn" id="btnSwitchRoute">
+          <span id="activeRouteLabel">Ruta Principal</span> <span class="chev">▾</span>
+        </button>
+        <button type="button" class="lp-pagos-btn" id="btnPagosHoy">
+          Pagos: <span id="pagosCount">0</span> 🚩
+        </button>
+      </div>
+
+      <!-- Search -->
+      <div class="lp-search-wrap">
+        <span class="lp-search-ico">🔍</span>
+        <input type="search" class="lp-search" id="searchInput" placeholder="Buscar cliente por nombre o teléfono…">
+      </div>
+
+      <!-- Direct Route Client List -->
+      <div class="lp-client-list" id="clientList"></div>
+    </main>
+
+    <!-- Bottom Bar -->
+    <footer class="lp-footer">
+      <span class="lp-foot-brand">Mi Cartera <span>PRO</span></span>
+      <div class="lp-foot-acts">
+        <button type="button" class="lp-foot-pill" id="footCash">▣ Caja</button>
+        <button type="button" class="lp-foot-pill" id="footRecords">📒 Registros</button>
+        <button type="button" class="lp-foot-pill em" id="footAi">✨ IA Voz</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Interactive Drawer / Modal -->
+  <div class="overlay" id="overlay">
+    <div class="drawer">
+      <div class="drawer-head">
+        <h2 id="drawerTitle">Opciones</h2>
+        <button type="button" class="x-btn" id="drawerClose">✕</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const fmt = (n) => 'R$ ' + Number(n || 0).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    const initials = (name) => String(name || 'CL').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+
+    const state = {
+      role: 'admin',
+      online: true,
+      activeRoute: 'r1',
+      query: '',
+      routes: {
+        r1: {
+          name: 'Ruta Principal',
+          cashBase: 4320,
+          lentToday: 500,
+          lentCount: 1,
+          clients: [
+            { id: 'c1', name: 'Juan Pérez', phone: '11999996666', quota: 30, balance: 570, overdue: 0, paidToday: 0, method: '', score: 'B', risk: false },
+            { id: 'c2', name: 'María González', phone: '11999991111', quota: 60, balance: 480, overdue: 60, paidToday: 0, method: '', score: 'A', risk: false },
+            { id: 'c3', name: 'Carlos Mendoza', phone: '11999992222', quota: 120, balance: 960, overdue: 240, paidToday: 0, method: '', score: 'C', risk: true },
+          ],
+        },
+        r2: {
+          name: 'Ruta wandeko 🦈',
+          cashBase: 6890,
+          lentToday: 800,
+          lentCount: 1,
+          clients: [
+            { id: 'c4', name: 'Roberto Díaz', phone: '11999995555', quota: 100, balance: 700, overdue: 0, paidToday: 100, method: 'Pix', score: 'A', risk: false },
+            { id: 'c5', name: 'Ana Silva', phone: '11999993333', quota: 80, balance: 640, overdue: 80, paidToday: 0, method: '', score: 'A', risk: false },
+          ],
+        },
+      },
+    };
+
+    const calSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>';
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function openDrawer(title, html) {
+      document.getElementById('drawerTitle').textContent = title;
+      document.getElementById('drawerBody').innerHTML = html;
+      document.getElementById('overlay').classList.add('open');
+    }
+    function closeDrawer() { document.getElementById('overlay').classList.remove('open'); }
+    document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+    document.getElementById('overlay').addEventListener('click', (e) => { if (e.target.id === 'overlay') closeDrawer(); });
+
+    function curRoute() { return state.routes[state.activeRoute]; }
+
+    function renderHome() {
+      const r = curRoute();
+      const isAdmin = state.role === 'admin';
+      document.getElementById('btnNotifs').style.display = isAdmin ? 'grid' : 'none';
+      document.getElementById('footRecords').style.display = isAdmin ? 'inline-block' : 'none';
+      document.getElementById('topBanner').style.display = isAdmin ? 'flex' : 'none';
+
+      const collectedCash = r.clients.filter(c => c.method === 'Efectivo').reduce((s, c) => s + c.paidToday, 0);
+      const collectedPix = r.clients.filter(c => c.method === 'Pix').reduce((s, c) => s + c.paidToday, 0);
+      const collectedTot = collectedCash + collectedPix;
+      const paidCount = r.clients.filter(c => c.paidToday > 0).length;
+      const totalClients = r.clients.length;
+      const pct = totalClients ? Math.round((paidCount / totalClients) * 100) : 0;
+      const dueMin = r.clients.filter(c => c.paidToday === 0).reduce((s, c) => s + c.quota, 0);
+      const dueTotal = r.clients.filter(c => c.paidToday === 0).reduce((s, c) => s + c.quota + c.overdue, 0);
+
+      const totCashAll = state.routes.r1.cashBase + state.routes.r2.cashBase;
+      document.getElementById('bannerSub').textContent = `Caja consolidada ${fmt(totCashAll)} · Plan PRO activo`;
+      document.getElementById('valCollected').innerHTML = `${fmt(collectedTot)}<small>💵 ${fmt(collectedCash)} · ❖ Pix ${fmt(collectedPix)}</small>`;
+      document.getElementById('valLentToday').innerHTML = `${fmt(r.lentToday)}<small>${r.lentCount} crédito(s) hoy</small>`;
+      document.getElementById('progLabel').textContent = `Cobros de hoy: ${paidCount} / ${totalClients}`;
+      document.getElementById('progFill').style.width = `${Math.max(pct, paidCount ? 8 : 4)}%`;
+      document.getElementById('progPct').textContent = `${pct}%`;
+      document.getElementById('valDueMin').textContent = fmt(dueMin);
+      document.getElementById('valDueTotal').textContent = fmt(dueTotal);
+      document.getElementById('activeRouteLabel').textContent = r.name;
+      document.getElementById('pagosCount').textContent = paidCount;
+
+      const q = state.query.toLowerCase();
+      const list = r.clients.filter(c => !q || (c.name + ' ' + c.phone).toLowerCase().includes(q));
+      document.getElementById('clientList').innerHTML = list.length ? list.map(c => `
+        <div class="lp-client-card ${c.paidToday > 0 ? 'paid-today' : ''}">
+          <div class="lp-client-main" data-pay-client="${c.id}">
+            <div class="lp-c-left">
+              <span class="lp-av ${c.risk ? 'risk' : ''}">${initials(c.name)}</span>
+              <div style="min-width:0">
+                <div class="lp-c-name">${c.name} ${c.risk ? '<span class="tag red">Riesgo</span>' : ''}</div>
+                <div class="lp-c-sub">Saldo: ${fmt(c.balance)}${c.overdue > 0 && !c.paidToday ? ` · <b style="color:var(--red)">Atraso ${fmt(c.overdue)}</b>` : ''}${c.paidToday > 0 ? ` · Pagó ${fmt(c.paidToday)} (${c.method})` : ''}</div>
+              </div>
+            </div>
+            <button type="button" class="lp-amt-btn ${c.paidToday > 0 ? 'done' : ''}" data-pay-client="${c.id}">
+              ${c.paidToday > 0 ? '✓ ' + fmt(c.paidToday) : fmt(c.quota)}
+            </button>
+          </div>
+          <button type="button" class="lp-cal-btn" data-detail-client="${c.id}" title="Ver ficha y calendario">${calSvg}</button>
+        </div>
+      `).join('') : '<div class="mini-box">Sin clientes coincidentes en esta ruta.</div>';
+
+      document.querySelectorAll('[data-pay-client]').forEach(el => {
+        el.addEventListener('click', (e) => { e.stopPropagation(); openQuickPay(el.dataset.payClient); });
+      });
+      document.querySelectorAll('[data-detail-client]').forEach(el => {
+        el.addEventListener('click', () => openClientDetail(el.dataset.detailClient));
+      });
+    }
+
+    function openQuickPay(cid) {
+      const c = curRoute().clients.find(x => x.id === cid);
+      if (!c) return;
+      openDrawer(`💵 Cobrar a ${c.name}`, `
+        <div class="mini-box">
+          <b>${c.name}</b> · <span class="tag green">${curRoute().name}</span><br>
+          Saldo pendiente: <b>${fmt(c.balance)}</b> · Cuota sugerida: <b>${fmt(c.quota)}</b>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-green" id="payCashBtn">💵 Efectivo (${fmt(c.quota)})</button>
+          <button type="button" class="btn-primary" id="payPixBtn" style="flex:1">❖ Pix (${fmt(c.quota)})</button>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-sec" id="payPromiseBtn">🤝 Promesa de pago</button>
+          <button type="button" class="btn-sec" id="payQrBtn">❖ Generar QR Pix</button>
+        </div>
+      `);
+      document.getElementById('payCashBtn').onclick = () => {
+        c.paidToday += c.quota; c.balance = Math.max(0, c.balance - c.quota); c.method = 'Efectivo'; curRoute().cashBase += c.quota;
+        closeDrawer(); renderHome(); toast(`✅ Cobro Efectivo ${fmt(c.quota)} a ${c.name} (${curRoute().name})`);
+      };
+      document.getElementById('payPixBtn').onclick = () => {
+        c.paidToday += c.quota; c.balance = Math.max(0, c.balance - c.quota); c.method = 'Pix'; curRoute().cashBase += c.quota;
+        closeDrawer(); renderHome(); toast(`✅ Cobro Pix ${fmt(c.quota)} a ${c.name} (${curRoute().name})`);
+      };
+      document.getElementById('payPromiseBtn').onclick = () => { closeDrawer(); toast(`🤝 Promesa registrada para ${c.name}`); };
+      document.getElementById('payQrBtn').onclick = () => { closeDrawer(); toast(`❖ QR Pix listo por ${fmt(c.quota)}`); };
+    }
+
+    function openClientDetail(cid) {
+      const c = curRoute().clients.find(x => x.id === cid);
+      if (!c) return;
+      openDrawer(`📅 Ficha · ${c.name}`, `
+        <div class="mini-box">
+          <b>${c.name}</b> · ⭐ Grado ${c.score} ${c.risk ? '<span class="tag red">Alto Riesgo</span>' : '<span class="tag green">Normal</span>'}<br>
+          📞 ${c.phone} · Ruta: <b>${curRoute().name}</b><br>
+          Saldo actual: <b>${fmt(c.balance)}</b> · Cuota: <b>${fmt(c.quota)}</b>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-green" id="cdPay">💵 Cobrar</button>
+          <button type="button" class="btn-sec" id="cdWa">📲 WhatsApp</button>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-sec" id="cdLoan">💳 Nuevo crédito</button>
+          <button type="button" class="btn-sec" id="cdClavo">⚠️ Mover a Clavos</button>
+        </div>
+      `);
+      document.getElementById('cdPay').onclick = () => openQuickPay(cid);
+      document.getElementById('cdWa').onclick = () => { closeDrawer(); toast(`📲 Recordatorio WhatsApp abierto para ${c.name}`); };
+      document.getElementById('cdLoan').onclick = () => { closeDrawer(); toast(`💳 Formulario Nuevo Crédito (v11.5) abierto para ${c.name}`); };
+      document.getElementById('cdClavo').onclick = () => { closeDrawer(); toast(`⚠️ Acción de Clavos protegida por permisos`); };
+    }
+
+    function openOpcionesDrawer() {
+      const isAdmin = state.role === 'admin';
+      openDrawer('☰ Opciones · Mi Cartera PRO', `
+        <div class="menu-cat">Operación diaria</div>
+        <div class="menu-grid">
+          <button type="button" class="menu-item" data-act="cash"><b>▣ Caja y Cierre</b><small>${isAdmin ? 'Saldo: ' + fmt(curRoute().cashBase) : 'Saldo oculto por permiso'}</small></button>
+          <button type="button" class="menu-item" data-act="loans"><b>💳 Créditos y Clavos</b><small>Cartera activa, renovaciones y Clavos</small></button>
+          <button type="button" class="menu-item" data-act="clients"><b>👥 Todos los Clientes</b><small>Directorio completo y documentos</small></button>
+          <button type="button" class="menu-item" data-act="wa"><b>📲 Cola WhatsApp</b><small>Recordatorios y parte diario</small></button>
+          <button type="button" class="menu-item" data-act="pix"><b>❖ Cobro QR Pix</b><small>Generar QR y llaves Pix</small></button>
+          <button type="button" class="menu-item" data-act="maps"><b>🗺️ Recorrido / Maps</b><small>Ordenar ruta y abrir mapa</small></button>
+        </div>
+
+        ${isAdmin ? `
+        <div class="menu-cat">Control y Registros (Solo Admin)</div>
+        <div class="menu-grid">
+          <button type="button" class="menu-item admin-only" data-act="records"><b>📒 Ver registros</b><small>Cierres, recaudo, Excel clientes, inversiones y caja</small></button>
+          <button type="button" class="menu-item admin-only" data-act="global"><b>🌐 Resumen Global</b><small>Consolidado de todas tus rutas</small></button>
+          <button type="button" class="menu-item admin-only" data-act="charts"><b>📊 Gráficos y Méritos</b><small>Rentabilidad, score y ranking</small></button>
+          <button type="button" class="menu-item admin-only" data-act="handover"><b>💵 Cuadre Cobradores</b><small>Efectivo vs. Pix y aprobaciones</small></button>
+          <button type="button" class="menu-item admin-only" data-act="team"><b>👥 Mi Equipo y Claves</b><small>17 restricciones desplegables, ver clave y borrar</small></button>
+          <button type="button" class="menu-item admin-only" data-act="notifs"><b>🔔 Notificaciones</b><small>Alertas en vivo y Push 24/7 con ruta</small></button>
+        </div>` : `<div class="mini-box">🔒 Modo Cobrador activo: <b>Ver registros</b>, <b>Resumen Global</b>, <b>Mi Equipo</b> y <b>Notificaciones</b> quedan bloqueados automáticamente.</div>`}
+
+        <div class="menu-cat">IA, Rutas y Cuenta</div>
+        <div class="menu-grid">
+          <button type="button" class="menu-item" data-act="ai"><b>✨ Asistente IA + Voz</b><small>Cobra o consulta sin internet</small></button>
+          <button type="button" class="menu-item" data-act="routes"><b>⌖ Cambiar de Ruta</b><small>Rutas aisladas por cuenta</small></button>
+          <button type="button" class="menu-item" data-act="switchAcc"><b>🔄 Cambiar de Cuenta</b><small>1 toque sin mezclar rutas</small></button>
+          <button type="button" class="menu-item" data-act="settings"><b>⚙️ Ajustes y Respaldo</b><small>PIN, idioma, contraseña, Drive</small></button>
+        </div>
+      `);
+      document.querySelectorAll('[data-act]').forEach(b => {
+        b.addEventListener('click', () => {
+          const a = b.dataset.act;
+          closeDrawer();
+          if (a === 'routes') { openRouteSwitcher(); return; }
+          if (a === 'records') {
+            openDrawer('📒 Ver registros (8 módulos)', `
+              <div class="mini-box">Acceso directo a los <b>8 registros con selector de fechas y Excel</b>:<br>
+              1. Historial de cierres · 2. Recaudo por fecha · 3. Créditos por rango · 4. Clientes activos (Excel) · 5. Créditos cancelados · 6. Entradas y salidas · 7. Inversiones por fecha · 8. Crecimiento de caja.</div>
+              <button type="button" class="btn-primary" id="arCloseOk">Entendido</button>
+            `);
+            document.getElementById('arCloseOk').onclick = closeDrawer;
+            return;
+          }
+          toast(`✓ Función integrada: ${b.querySelector('b').textContent}`);
+        });
+      });
+    }
+
+    function openNuevoDrawer() {
+      openDrawer('＋ Nuevo registro rápido', `
+        <div class="menu-grid">
+          <button type="button" class="menu-item" data-new="loan"><b>💳 Nuevo crédito</b><small>Formulario organizado con presets</small></button>
+          <button type="button" class="menu-item" data-new="client"><b>👤 Nuevo cliente</b><small>Validación anti-duplicados</small></button>
+          <button type="button" class="menu-item" data-new="pay"><b>💵 Registrar cobro</b><small>Efectivo, Pix o 1 toque</small></button>
+          <button type="button" class="menu-item" data-new="mov"><b>▣ Gasto / Inversión</b><small>Egreso, ingreso o aporte a caja</small></button>
+        </div>
+      `);
+      document.querySelectorAll('[data-new]').forEach(b => {
+        b.addEventListener('click', () => { closeDrawer(); toast(`Abriendo: ${b.querySelector('b').textContent}`); });
+      });
+    }
+
+    function openRouteSwitcher() {
+      openDrawer('⌖ Seleccionar Ruta', Object.entries(state.routes).map(([id, r]) => `
+        <button type="button" class="menu-item" data-pick-r="${id}" style="${id === state.activeRoute ? 'border-color:var(--em);background:rgba(16,185,129,0.12)' : ''}">
+          <b>📍 ${r.name} ${id === state.activeRoute ? '(Activa)' : ''}</b>
+          <small>${r.clients.length} clientes · Caja: ${state.role === 'admin' ? fmt(r.cashBase) : '••••••'}</small>
+        </button>
+      `).join(''));
+      document.querySelectorAll('[data-pick-r]').forEach(b => {
+        b.addEventListener('click', () => {
+          state.activeRoute = b.dataset.pickR;
+          closeDrawer(); renderHome(); toast(`📍 Ruta activa: ${curRoute().name}`);
+        });
+      });
+    }
+
+    document.getElementById('btnOpciones').addEventListener('click', openOpcionesDrawer);
+    document.getElementById('btnNuevo').addEventListener('click', openNuevoDrawer);
+    document.getElementById('btnSwitchRoute').addEventListener('click', openRouteSwitcher);
+    document.getElementById('btnOnlineStatus').addEventListener('click', () => {
+      state.online = !state.online;
+      const el = document.getElementById('btnOnlineStatus');
+      el.textContent = state.online ? 'ONLINE' : 'OFFLINE';
+      el.classList.toggle('offline', !state.online);
+      toast(state.online ? '☁ Conectado y sincronizado' : '📡 Modo sin internet activo');
+    });
+    document.getElementById('btnNotifs').addEventListener('click', () => {
+      openDrawer('🔔 Notificaciones del Equipo', `
+        <div class="mini-box"><b>👤 Luis Cobrador</b> · <span class="tag green">📍 ${curRoute().name}</span><br>Cobro efectivo · Juan Pérez · <b>R$ 30</b></div>
+        <div class="mini-box"><b>👤 Sofía Ruta</b> · <span class="tag">📍 Ruta wandeko 🦈</span><br>Cobro Pix · Roberto Díaz · <b>R$ 100</b></div>
+      `);
+    });
+    document.getElementById('topBanner').addEventListener('click', () => {
+      const totCash = state.routes.r1.cashBase + state.routes.r2.cashBase;
+      openDrawer('🌐 Resumen Global de Rutas', `
+        <div class="mini-box">Caja total consolidada (2 rutas): <b>${fmt(totCash)}</b><br>
+        • Ruta Principal: ${fmt(state.routes.r1.cashBase)}<br>
+        • Ruta wandeko 🦈: ${fmt(state.routes.r2.cashBase)}</div>
+      `);
+    });
+    document.getElementById('btnPagosHoy').addEventListener('click', () => {
+      const paid = curRoute().clients.filter(c => c.paidToday > 0);
+      openDrawer(`🚩 Pagos de hoy (${paid.length})`, paid.length
+        ? paid.map(c => `<div class="mini-box"><b>${c.name}</b> · ${fmt(c.paidToday)} (${c.method})</div>`).join('')
+        : '<div class="mini-box">Aún no hay pagos hoy en esta ruta. Toca el monto de cualquier cliente en la pantalla principal para probar el cobro directo.</div>');
+    });
+    document.getElementById('searchInput').addEventListener('input', (e) => { state.query = e.target.value; renderHome(); });
+    document.getElementById('footCash').addEventListener('click', () => {
+      const r = curRoute();
+      const isAdmin = state.role === 'admin';
+      const colCash = r.clients.filter(c => c.method === 'Efectivo').reduce((a, c) => a + c.paidToday, 0);
+      const colPix = r.clients.filter(c => c.method === 'Pix').reduce((a, c) => a + c.paidToday, 0);
+      openDrawer(`▣ Caja · ${r.name}`, `
+        <div class="mini-box">
+          Saldo en Caja Base: <b>${isAdmin ? fmt(r.cashBase) : '•••••• (oculto por permiso)'}</b><br>
+          Recaudado hoy: <b>${fmt(colCash + colPix)}</b> (💵 ${fmt(colCash)} · ❖ Pix ${fmt(colPix)})<br>
+          Créditos entregados hoy: <b>${fmt(r.lentToday)}</b>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-sec" id="cashAddMov">＋ Gasto / Inversión</button>
+          <button type="button" class="btn-primary" id="cashCloseDay" style="flex:1">🔒 Cerrar Caja hoy</button>
+        </div>
+      `);
+      document.getElementById('cashAddMov').onclick = () => { closeDrawer(); toast('▣ Formulario de gasto/inversión abierto'); };
+      document.getElementById('cashCloseDay').onclick = () => { closeDrawer(); toast('🔒 Cierre de caja registrado en Ver registros'); };
+    });
+    document.getElementById('footRecords').addEventListener('click', () => {
+      openDrawer('📒 Ver registros (8 módulos)', `
+        <div class="mini-box">Acceso directo a los <b>8 registros con selector de fechas y Excel</b>:<br>
+        1. Historial de cierres · 2. Recaudo por fecha · 3. Créditos por rango · 4. Clientes activos (Excel) · 5. Créditos cancelados · 6. Entradas y salidas · 7. Inversiones por fecha · 8. Crecimiento de caja.</div>
+        <button type="button" class="btn-primary" id="arFootOk">Entendido</button>
+      `);
+      document.getElementById('arFootOk').onclick = closeDrawer;
+    });
+    document.getElementById('footAi').addEventListener('click', () => toast('✨ Asistente IA local + voz listo (ej.: "métele un pago a Juan")'));
+
+    document.getElementById('roleAdminBtn').addEventListener('click', () => {
+      state.role = 'admin';
+      document.getElementById('roleAdminBtn').classList.add('active');
+      document.getElementById('roleWorkerBtn').classList.remove('active');
+      renderHome(); toast('👑 Vista Administrador activa');
+    });
+    document.getElementById('roleWorkerBtn').addEventListener('click', () => {
+      state.role = 'worker';
+      document.getElementById('roleWorkerBtn').classList.add('active');
+      document.getElementById('roleAdminBtn').classList.remove('active');
+      renderHome(); toast('👤 Vista Cobrador activa (funciones Admin ocultas)');
+    });
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const html = document.documentElement;
+      const isDark = html.getAttribute('data-theme') !== 'light';
+      html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      document.getElementById('themeBtn').textContent = isDark ? '🌙' : '☀️';
+    });
+
+    renderHome();
+  </script>
 </body>
 </html>
